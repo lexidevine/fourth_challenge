@@ -5,9 +5,9 @@
 
   // Starter data (You can replace with your own topic)
   var cards = [
-    { front: 'What does DOM stand for?', back: 'Document Object Model' },
-    { front: 'Select a single element?', back: 'document.querySelector' },
-    { front: 'Add a click listener?', back: "element.addEventListener('click', handler)" }
+    { front: `What is Lightning McQueen's racing number?`, back: '95' },
+    { front: 'How many Piston Cups does Lightning have?', back: '7' },
+    { front: 'What is the movie Cars really about?', back: "Finding community, and slowing down life to look around you and find joy." }
   ];
 
   // State
@@ -34,12 +34,34 @@
 
     // Counter is implemented so you can see effect of prev/next
     if (counterEl) {
-      counterEl.textContent = (current + 1) + ' of ' + cards.length;
+      // Cards are 0-indexed so we need to add 1 to be human readable
+      var currentCardNum = current + 1;
+      var totalNum = cards.length;
+      counterEl.textContent = currentCardNum + ' of ' + totalNum;
     }
 
     // TODO: Update progress width (percent complete)
+    if (progressBarEl) {
+      var currentCardNum = current + 1;
+      var totalNum = cards.length;
+      var progressPercent = currentCardNum / totalNum * 100;
+
+      progressBarEl.style = "width: " + progressPercent + "%";
+    }
+
+    // Update the progress %
+    if (percentLabelEl) {
+      var currentCardNum = current + 1;
+      var totalNum = cards.length;
+      var progressPercentRounded = ((currentCardNum / totalNum) * 100).toFixed(1);
+
+      percentLabelEl.textContent = progressPercentRounded + "%";
+    }
   
     // TODO: Update side badge to "Front" / "Back"
+    if (sideBadgeEl) {
+      sideBadgeEl.textContent = showingFront ? "Front" : "Back";
+    }
   }
 
   // --- Prev/Next: fully implemented with wrap-around ---
@@ -65,10 +87,25 @@
   });
 
   // TODO: Flip behavior (click card or Flip button to toggle front/back)
+  function goFlip() {
+    showingFront = !showingFront;
+    render();
+  }
 
-
+  flipBtn.addEventListener('click', function () {
+    goFlip();
+  });
   // TODO: Keyboard shortcuts: ArrowRight = next, ArrowLeft = prev, Space/Enter = flip
-
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'ArrowRight') {
+      goNext();
+    } else if (event.key === 'ArrowLeft') {
+      goPrev();
+    } else if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault();
+      goFlip();
+    }
+  });
   // Initial render
   render();
 })();
